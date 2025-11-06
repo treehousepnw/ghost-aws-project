@@ -1,0 +1,71 @@
+version: "3.9"
+
+services:
+  traefik:
+    image: traefik:v3.3.4
+    restart: always
+    container_name: traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.lets-encrypt.acme.email=<your-email>+letsencrypt@gmail.com"
+      - "--certificatesresolvers.lets-encrypt.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.lets-encrypt.acme.tlschallenge=true"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./letsencrypt:/letsencrypt"
+    networks:
+      - web
+      - internal
+
+  ghost:
+    image: ghost:latest
+    ports:
+      - "2368:2368"
+    restart: always
+    container_name: ghost
+    depends_on:
+      - database
+    volumes:
+      - ghost-content:/var/lib/ghost/content
+      - ./config.production.json:/var/lib/ghost/config.development.json
+    labels:
+      - "traefik.enable=true"
+      - "traefik.port=2368"
+      - "traefik.http.routers.blog.rule=Host(`blog.<your-domain>`) || Host(`blog-admin.<your-domain>`) || Host(`www.<your-domain>`) || Host(`<your-domain>`)"
+      - "traefik.http.routers.blog.tls=true"
+      - "traefik.http.routers.blog.entrypoints=websecure"
+      - "traefik.http.routers.blog.tls.certresolver=lets-encrypt"
+    networks:
+      - internal
+      - web
+
+  database:
+    image: mariadb:11.5
+    restart: always
+    env_file:
+      - .env
+    networks:
+      - internal
+    hostname: db
+    volumes:
+      - ./log:/var/log/mysql
+      - ./lib:/var/lib/mysql
+    labels:
+      - "traefik.enable=false"
+
+volumes:
+  ghost-content:
+  mysql-data:
+  mysql-log:
+
+networks:
+  web:
+    external: true
+  internal:
+    external: false

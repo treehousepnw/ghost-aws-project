@@ -1,0 +1,42 @@
+{
+    "url": "https://blog.<your-domain>",
+    "server": {
+      "port": 2368,
+      "host": "0.0.0.0"
+    },
+     "database": {
+     "client": "mysql",
+     "connection": {
+     "host": "db",
+     "port": 3306,
+     "user": "ghost",
+     "password": "some-string",
+     "database": "ghost"
+    }
+  },
+  "mail": {
+      "transport": "SMTP",
+      "options": {
+        "service": "Sendgrid",
+        "host": "smtp.sendgrid.net",
+        "port": "587",
+        "auth": {
+          "user": "apikey",
+          "pass": "<sendgrid-api-key>"
+        }
+      }
+    },
+    "logging": {
+      "transports": [
+        "file",
+        "stdout"
+      ]
+    },
+    "process": "systemd",
+    "paths": {
+      "contentPath": "/var/lib/ghost/content"
+    },
+    "admin": {
+      "url": "https://blog-admin.<your-domain>"
+    }
+  }
